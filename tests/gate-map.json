@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-25T18:51:47.938Z",
+  "generatedAt": "2026-12-01T12:49:15.688Z",
   "generatedBy": "node scripts/gate-map.mts",
-  "chainLength": 680,
-  "gateCount": 680,
-  "attributedGates": 613,
+  "chainLength": 681,
+  "gateCount": 681,
+  "attributedGates": 614,
   "unattributedGates": 67,
   "buildOutputOnlyGates": 20,
-  "completionRecordedGates": 194,
+  "completionRecordedGates": 195,
   "smokeLength": 8,
   "smokeCompletionRecordedGates": 5,
-  "graphFileCount": 1017,
+  "graphFileCount": 1019,
   "gates": [
     {
       "step": "node tests/verify-1207-splice-ts.ts",
@@ -10572,6 +10572,25 @@
       "reason": "归属来自 文件头 // 门禁归属: 注释（共 9 条）"
     },
     {
+      "step": "node tests/verify-90-linear-permissions.ts",
+      "file": "tests/verify-90-linear-permissions.ts",
+      "guards": [
+        "src/deck/tools/context.ts",
+        "src/tracker/rooms/linear/capability-register.ts",
+        "src/tracker/rooms/linear/index.ts",
+        "src/tracker/rooms/linear/permissions.ts"
+      ],
+      "dirs": [
+        "src/deck/tools",
+        "src/tracker/rooms/linear"
+      ],
+      "unattributed": false,
+      "buildOutputOnly": false,
+      "completionRecord": true,
+      "expectedAssertions": 27,
+      "reason": "归属来自 文件头 // 门禁归属: 注释（共 4 条）"
+    },
+    {
       "step": "node tests/verify-907-chain-titles.ts",
       "file": "tests/verify-907-chain-titles.ts",
       "guards": [
@@ -11582,6 +11601,7 @@
         "src/tracker/contract/capability-answer.ts",
         "src/tracker/rooms/github/support/capability-register.ts",
         "src/tracker/rooms/gitlab/support/capability-register.ts",
+        "src/tracker/rooms/linear/capability-register.ts",
         "src/tracker/rooms/markdown/capability-register.ts"
       ],
       "dirs": [
@@ -11589,13 +11609,14 @@
         "src/tracker/contract",
         "src/tracker/rooms/github/support",
         "src/tracker/rooms/gitlab/support",
+        "src/tracker/rooms/linear",
         "src/tracker/rooms/markdown"
       ],
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": false,
       "expectedAssertions": 0,
-      "reason": "归属来自 文件头 // 门禁归属: 注释（共 5 条）"
+      "reason": "归属来自 文件头 // 门禁归属: 注释（共 6 条）"
     },
     {
       "step": "node tests/verify-capsule-layout.ts",
@@ -16715,6 +16736,7 @@
       "node tests/verify-89-linear-list-maps-callers.ts",
       "node tests/verify-895-bulk-deadline.ts",
       "node tests/verify-898-block-merge.ts",
+      "node tests/verify-90-linear-permissions.ts",
       "node tests/verify-92-patch-label-step.ts",
       "node tests/verify-929-batch-cycle.ts",
       "node tests/verify-934-935-invariants.ts",
@@ -17842,8 +17864,10 @@
       "node tests/verify-85-linear-label-resolution.ts",
       "node tests/verify-89-linear-list-maps-callers.ts",
       "node tests/verify-89-linear-list-maps.ts",
+      "node tests/verify-90-linear-permissions.ts",
       "node tests/verify-92-label-step-log.ts",
-      "node tests/verify-94-linear-declaration-heading.ts"
+      "node tests/verify-94-linear-declaration-heading.ts",
+      "node tests/verify-capability-register.ts"
     ],
     "src/tracker/rooms/markdown": [
       "node tests/verify-deck-patch-receipt-slim.ts",
@@ -18332,9 +18356,9 @@
   },
   "coverage": {
     "sourceRoot": "src",
-    "fileCount": 1040,
+    "fileCount": 1042,
     "dirCount": 106,
-    "coveredFileCount": 1040,
+    "coveredFileCount": 1042,
     "ungatedFileCount": 0,
     "ungatedDirCount": 0,
     "dedicatedDirCount": 83,
@@ -19252,6 +19276,7 @@
       "src/tracker/rooms/linear/binding-prompt.ts",
       "src/tracker/rooms/linear/binding-write.ts",
       "src/tracker/rooms/linear/binding.ts",
+      "src/tracker/rooms/linear/capability-register.ts",
       "src/tracker/rooms/linear/client.ts",
       "src/tracker/rooms/linear/errors.ts",
       "src/tracker/rooms/linear/index.ts",
@@ -19263,6 +19288,7 @@
       "src/tracker/rooms/linear/maps.ts",
       "src/tracker/rooms/linear/normalize.ts",
       "src/tracker/rooms/linear/paging.ts",
+      "src/tracker/rooms/linear/permissions.ts",
       "src/tracker/rooms/linear/preflight.ts",
       "src/tracker/rooms/linear/queries.ts",
       "src/tracker/rooms/linear/read.ts",

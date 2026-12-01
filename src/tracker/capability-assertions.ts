@@ -36,6 +36,9 @@ import type { OPERATIONS, LOCATORS } from './contract/operations-catalog.js'
 import type { GithubBackendMembers, createGithubBackend } from './registry/builtins.js'
 import type { GitlabBackendMembers, createGitlabBackend } from './registry/builtins.js'
 import type { MarkdownBackendMembers, createMarkdownBackend } from './registry/builtins.js'
+// #90：第四间房（Linear）也进了这份判定。它原先没有登记表，所以没有可断言的成员集合；
+// 登记表建立的那一趟把这条断言补上，Linear 从此与另外三间房受同一把尺子量。
+import type { LinearBackendMembers, createLinearBackend } from './registry/builtins.js'
 
 /** 名录两段合起来的全部名字（27 个，规格 1602 起含地图薄行）。 */
 type _CapabilityName = (typeof OPERATIONS)[number] | (typeof LOCATORS)[number]
@@ -64,6 +67,8 @@ type _GitlabComplete<T extends Record<GitlabBackendMembers, unknown>> = T
 type _GitlabIsComplete = _GitlabComplete<ReturnType<typeof createGitlabBackend>>
 type _MarkdownComplete<T extends Record<MarkdownBackendMembers, unknown>> = T
 type _MarkdownIsComplete = _MarkdownComplete<ReturnType<typeof createMarkdownBackend>>
+type _LinearComplete<T extends Record<LinearBackendMembers, unknown>> = T
+type _LinearIsComplete = _LinearComplete<ReturnType<typeof createLinearBackend>>
 
 /**
  * 断言 3（不多）：工厂交出来的成员键，必须全在契约里（`RoomOperations` 的键）。
@@ -74,3 +79,4 @@ type _NoExcessMembers<T extends Record<Exclude<keyof T, keyof RoomOperations>, n
 type _GithubNoExcess = _NoExcessMembers<ReturnType<typeof createGithubBackend>>
 type _GitlabNoExcess = _NoExcessMembers<ReturnType<typeof createGitlabBackend>>
 type _MarkdownNoExcess = _NoExcessMembers<ReturnType<typeof createMarkdownBackend>>
+type _LinearNoExcess = _NoExcessMembers<ReturnType<typeof createLinearBackend>>

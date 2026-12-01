@@ -231,6 +231,8 @@ export interface Tracker {
   /**
    * 初始化并发布工作区：建仓、提交、推上去。
    * GitHub 后端完整实现；GitLab 后端完整实现（`glab repo create` 加本地初始化）；本地 Markdown 后端回 `unsupported`。
+   * Linear 后端也回 `unsupported`（#90）：票住在已经存在的团队里，插件只认已经存在的团队，
+   * 没有「初始化一个远端容器」这一步。理由记在 `docs/tracker/capability-linear.md`。
    */
   initProject(
     handle: RepoHandle,
@@ -262,7 +264,8 @@ export interface Tracker {
    * 只回答 push / triage 两个布尔；问不出来如实失败，调用方按「未知」处理，**不许捏造**。
    *
    * GitHub 后端真去问；GitLab 后端真去问（读远端回包里的档位折成能推、能整理两格）；本地 Markdown 后端回 `unsupported`（本地文件可写性由沙箱与文件权限决定，
-   * 没有「仓库权限」这回事）。这三种回法都是合规的答案。
+   * 没有「仓库权限」这回事）；Linear 后端也回 `unsupported`，并且用自己的一句话说明白（#90）——Linear 的写入跟的是登录账号与团队归属，
+   * 没有「每个仓库能不能推」这一位可读。这四种回法都是合规的答案。
    */
   getRepoPermissions(repo: RepositoryRef, ctx: OpContext): Promise<OpResult<RepoPermissions>>
 
@@ -297,10 +300,11 @@ export interface Tracker {
    * 一份手改了却不影响颜色的文件不如不放。
    *
    * 本地 Markdown 后端实现它（颜色就存在这份工作区文件里，改文件就是改颜色）；
-   * GitHub 后端与 GitLab 后端如实回 `unsupported`，因为它们的颜色真源是远端仓库标签，工作区里那份文件
+   * GitHub 后端、GitLab 后端与 Linear 后端如实回 `unsupported`，因为它们的颜色真源是远端标签，工作区里那份文件
    * 没有任何读者（读颜色走 `listLabels`、改颜色走 `setLabelColors`，界面入口是仓库标签页），
    * 放一份改了不算数的文件只会误导人。这是形态不合、不是欠账，登记为「明确不支持」，
-   * 逐条理由见 `docs/tracker/capability-github.md` 与 `docs/tracker/capability-gitlab.md`。
+   * 逐条理由见 `docs/tracker/capability-github.md`、`docs/tracker/capability-gitlab.md` 与
+   * `docs/tracker/capability-linear.md`。
    *
    * 幂等要求：文件已存在时**一个字都不改**（用户可能已经手改过它）。
    */
@@ -346,6 +350,8 @@ export interface Tracker {
    * 返回 `null` 表示这一趟没解析出来（不是异常，调用方按「补不出来」处理，**不许编一个名字**）。
    * 本地 Markdown 后端**也实现这一条**：它的身份就是工作区目录本身，没有 `owner/name` 可解析，
    * 所以它的答案恒为 `null` —— 这是「算不出来」，是定位口的合法答案，不是失败。
+   * Linear 后端同口径（#90）：它的身份是绑定声明里那个团队，同样没有 `owner/name` 可解析，答案恒为 `null`；
+   * 团队 key 不拿来拼坐标，那是在编一个调用方会当真的名字。
    * （#1174 决策 2、11②：这里以前写「本地 Markdown 后端没有这条」，与下面那句
    * 「定位口没有『我不支持』这种答案」自相矛盾；注册表也确实不替定位口补桩，
    * 照旧写法登记会让实例上根本没有这个方法、调用方一调就抛类型错误。）
@@ -362,7 +368,11 @@ export interface Tracker {
    */
   describe(handle: RepoHandle, backendId?: BackendId): RepositoryRef
 
-  /** 一张票在这个后端里的地址（远端后端回网页地址；本地 Markdown 算不出票文件名，回空串，见 #1144）。 */
+  /**
+   * 一张票在这个后端里的地址（远端后端回网页地址；本地 Markdown 算不出票文件名，回空串，见 #1144）。
+   * Linear 后端也回空串（#90）：一条 Linear 票的网址要工作区 slug 与票的 slug 才拼得出来，
+   * 而定位口只拿得到「仓库引用 + 编号」，所以票的地址随票走（读票时 `url` 字段带出来）。
+   */
   issueAddress(ref: RepositoryRef, key: string): string
 }
 
