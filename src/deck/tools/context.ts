@@ -218,7 +218,17 @@ export function createDeckContext(deps?: DeckContextDeps) {
       // 照写会变成「前 500 张（共 500 张）」这种自相矛盾的话；这时只说「还有更多」，不编一个总数。
       if (listMapsUsed && listed.ok === true && listed.data && listed.data.truncated === true) notes.push('Only the first ' + thinRows.length + ' maps came back (' + (Number(listed.data.total) > thinRows.length ? 'out of ' + listed.data.total : 'the backend does not say how many there are in total, but more exist') + ', the page cap was hit); the rest was not fetched this time.')
       if (pre && pre.ok === false) notes.push('The environment preflight did not pass (' + String((pre.error && pre.error.message) || '').slice(0, 200) + '): tickets can still be read, but write operations may fail.')
-      if (perm && perm.ok === false) notes.push('Write permissions could not be read this time (' + String((perm.error && perm.error.message) || '').slice(0, 200) + '): they are treated as unknown for now, so write operations may fail.')
+      // #90：这里有两件不同的事，不能共用一句话。
+      //   · 「这次没读到」（超时、传输失败、登录过期）—— 值得再试一次，说成暂时性失败；
+      //   · 「这个后端没有这种概念」（后端当场回 unsupported）—— 是定下来的答案，再试一万次也还是它。
+      // 以前两种都写成「could not be read this time」，等于请人重试一件永远不会成功的事。
+      // 判定只看后端交回来的分类（调用即知），不查任何能力表（G5）。
+      if (perm && perm.ok === false) {
+        const why = String((perm.error && perm.error.message) || '').slice(0, 200)
+        notes.push(perm.error && perm.error.kind === 'unsupported'
+          ? 'This backend has no notion of repository write permissions (' + why + '): they stay unknown here, and asking again cannot change that.'
+          : 'Write permissions could not be read this time (' + why + '): they are treated as unknown for now, so write operations may fail.')
+      }
       if (permissions && permissions.push === false) {
         notes.push('This repo is read-only: labels and write operations are not available.')
         notes.push('To keep working on a read-only repo over time, fork it under your own account first and then point the workspace origin at the fork (the plugin only reads origin and does not change the configuration for you).')

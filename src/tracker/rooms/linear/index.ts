@@ -21,7 +21,11 @@
 import type { BackendContext, OpContext, RepoHandle } from '../../contract/contexts.js'
 import type { RepositoryRef } from '../../contract/entities.js'
 import type { AccountSeamResult } from '../../contract/accounts.js'
-import type { RoomOperations } from '../../contract/operations.js'
+import type { Tracker } from '../../contract/operations.js'
+// 本房交出来的成员集合由登记数据推出来（#90、#1174 决策 5）：`import type` 取数据，转译后不留运行时引用
+// （G5：能力只能调用即知，不许查表；门禁 tests/verify-capability-register.ts 的第七段守这一条）。
+import type { PartiallyProvidedCapability, ProvidedCapability, StubbedByBackend } from '../../contract/capability-answer.js'
+import type { LINEAR_CAPABILITY_REGISTER } from './capability-register.js'
 import type { BackendModule } from '../../contract/backend-module.js'
 import { ERROR_KIND } from '../../contract/vocabulary.js'
 import type { LinearAccount } from './client.js'
@@ -38,6 +42,7 @@ import { listMapsOf } from './maps.js'
 import { preflightLinear } from './preflight.js'
 import { failLinear } from './errors.js'
 import { readBinding } from './binding.js'
+import { getRepoPermissionsOf } from './permissions.js'
 
 export type { LinearAccount } from './client.js'
 export { gql } from './client.js'
@@ -53,6 +58,28 @@ export { countsOf, listPageOf, readBudgetOf } from './paging.js'
 export { listSubIssuesOf } from './sub-issues.js'
 export { listMapsOf } from './maps.js'
 export { parseBinding, readBinding, BINDING_PATH } from './binding.js'
+
+// —— Linear 交出来的成员：19 条操作 + id（定位口 `getRepoKey` 也在实例上，见下面那条注释） ——
+// 这份集合不再手写，从本房的登记数据推出来：明说「提供」的名字、明说「做了但没做到位」的名字（#1174 第四档，
+// 它们的实现是有的），再加上「明确不支持、但后端自己在实例上补了显式桩」的那条（登记里 `stubBy: 'backend'`，
+// 今天只有 `getRepoPermissions`，见 permissions.ts）。
+// 定位口要摘掉两条：本后端只有 `describe` / `issueAddress` 住在模块对象上（`linearModule`）、不在工厂实例上，
+// 所以这里点名摘它们；`getRepoKey` 则相反 —— 它在工厂实例上真实现一条回空的（与本地 Markdown 同口径）。
+// 为什么不写死名单：写死就等于在登记数据之外再养一份账，两份迟早各说各的（#1147 决策 5）。
+// 为什么集合与形状住在房间文件里（而不是判定文件）：判定收在 src/tracker/capability-assertions.ts，
+// 而判定必须 import 四个工厂的类型；形状若跟判定同住一处，两边就成了 type-only 的环（#1136 当场抓到过）。
+// 方向单向：判定文件 → 装配点 → 房间。
+export type LinearBackendMembers =
+  | 'id'
+  | Exclude<
+      | ProvidedCapability<typeof LINEAR_CAPABILITY_REGISTER>
+      | PartiallyProvidedCapability<typeof LINEAR_CAPABILITY_REGISTER>
+      | StubbedByBackend<typeof LINEAR_CAPABILITY_REGISTER>,
+      'describe' | 'issueAddress'
+    >
+
+/** 交出来的字面量形状：工厂用 `satisfies` 挂它（缺一条、多一条都在编译期红）。 */
+export type LinearBackendShape = { [K in LinearBackendMembers]: Tracker[K] }
 
 /** 契约的账号缝回包 → 这一层要的那三格；缺 authorization 就当没解出来。 */
 function toAccount(result: AccountSeamResult): LinearAccount | null {
@@ -71,8 +98,13 @@ function kindOfStatus(status: string): typeof ERROR_KIND.AUTH | typeof ERROR_KIN
  * 造一个 Linear 后端。
  *
  * `account` 只给测试用：给了就不问声明也不问账号缝，直接以它为准。
+ *
+ * 返回下标的是 `satisfies LinearBackendShape`，不是 `: RoomOperations`（#90 跟另外三间房对齐）：
+ * `RoomOperations` 的成员全是可选的，标了它少写一条编译不吭声；标形状则缺一条、多一条都在编译期红。
+ * `src/tracker/capability-assertions.ts` 拿 `ReturnType<typeof createLinearBackend>` 做那三条断言，
+ * 所以要的是推断出来的字面量形状，而不是被 `RoomOperations` 抹平之后的东西。
  */
-export function createLinearBackend(ctx: BackendContext, account?: LinearAccount): RoomOperations {
+export function createLinearBackend(ctx: BackendContext, account?: LinearAccount) {
   async function resolveOnce(opCtx: OpContext): Promise<{ ok: true; account: LinearAccount } | { ok: false; error: any }> {
     if (account) return { ok: true, account }
     // 账号缝是进程级能力，和同房的 http / fs 一样从**这一次调用**的上下文取，拿不到才退回创建时那份（#88）。
@@ -219,7 +251,14 @@ export function createLinearBackend(ctx: BackendContext, account?: LinearAccount
       if (!got.ok) return { ok: false, error: got.error }
       return setIssueStateType(opCtx || (ctx as never), got.account, key, 'unstarted')
     },
-  }
+    // 仓库写权限（#90）：Linear 没有「每个仓库的推 / 整理」这种位，本房如实回 unsupported，
+    // 并且用本房自己的话把它说出来（理由与「为什么不让注册表补桩」写在 permissions.ts 的文件头）。
+    getRepoPermissions: getRepoPermissionsOf,
+    // 远端定位口（#90，与本地 Markdown 同口径）：Linear 的身份是绑定声明里那个团队，
+    // 没有 owner/name 可解析，所以恒回 null —— 契约写着定位口的答案「是名字或者空，空也是答案，不是失败」。
+    // 反例：不要拿团队 key 拼一个 { owner: '', name: 'ENG' }，那是在编一个调用方会当真的坐标。
+    getRepoKey: async () => null,
+  } satisfies LinearBackendShape
 }
 
 /**
@@ -246,6 +285,10 @@ export const linearModule = {
   label: 'Linear',
   create: (ctx: BackendContext) => createLinearBackend(ctx),
   describe,
+  // 一张票的地址（#90）：一条 Linear 票的网址要工作区 slug 与票的 slug 才拼得出来，而定位口只拿得到
+  // 「仓库引用 + 编号」，所以这里恒回空串 —— 与本地 Markdown 同一处理（#1144）。
+  // 空串是定位口的合法答案，不是失败：票的地址随票走（读票时 `url` 字段带出来），界面要地址就取那一格。
+  issueAddress: (_ref: RepositoryRef, _key: string) => '',
   /** 有声明就认领（见文件头）；读不到声明才回 false。 */
   matches: async (_handle, opCtx) => (await readBinding(opCtx)) !== null,
   // #65：setupRun 这条通用提示词按这四个词条键填空。不声明就会落到 GitHub 的默认键组，把「GitHub Issues」写进一个 Linear 工作区；

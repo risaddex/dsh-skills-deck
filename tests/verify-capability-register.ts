@@ -5,6 +5,7 @@
  * 门禁归属: src/tracker/rooms/github/support/capability-register.ts
  * 门禁归属: src/tracker/rooms/markdown/capability-register.ts
  * 门禁归属: src/tracker/rooms/gitlab/support/capability-register.ts
+ * 门禁归属: src/tracker/rooms/linear/capability-register.ts
  * 门禁归属: docs/tracker
  *
  * 这个门禁回答的问题：「一条能力在一个后端上的归宿，三处记的是不是同一件事。」三处指：
@@ -32,32 +33,33 @@ import { OPERATIONS, LOCATORS } from '../src/tracker/contract/operations-catalog
 import { GITHUB_CAPABILITY_REGISTER } from '../src/tracker/rooms/github/support/capability-register.js'
 import { MARKDOWN_CAPABILITY_REGISTER } from '../src/tracker/rooms/markdown/capability-register.js'
 import { GITLAB_CAPABILITY_REGISTER } from '../src/tracker/rooms/gitlab/support/capability-register.js'
-import type { CapabilityTier } from '../src/tracker/contract/capability-answer.js'
-
-/** 一份登记数据在门禁眼里的样子（只读，够比对用）。
- *  档位那一格直接用契约里的 `CapabilityTier`，本门禁不自己抄一份词——四档的词只有一个真源（#1180）。 */
-type RegisterView = { readonly [name: string]: { readonly tier: CapabilityTier; readonly gap?: string; readonly ticket?: string } }
+import { LINEAR_CAPABILITY_REGISTER } from '../src/tracker/rooms/linear/capability-register.js'
+// 读表那几件（四个档位词、表头与表身的对账、两种语言的括号与分隔符）住在 tests/lib：它们只解析文本，
+// 与「哪几家后端、各自哪个文件」无关，分出去也是为了本文件不越过提交前的体积上限（#90）。
+import { CATALOG, LOCATOR_LABELS, TIER_OF_LABEL, headingProblems, readMdTable } from './lib/capability-register-md.ts'
+import type { RegisterView } from './lib/capability-register-md.ts'
 
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..')
 
-/** 契约名录的全部 27 个名字（24 条操作 + 3 条定位口）：登记表要有多少行，就是它说了算。 */
-const CATALOG: string[] = [...OPERATIONS, ...LOCATORS]
+/** 每一家的两张表叫什么。中文表与非中文表各有自己的标题词，所以标题跟着表走，不写死在判据里。 */
+type TableTitles = { readonly operations: string; readonly locators: string }
 
-/** md 表「登记」列里那四个词 ↔ 数据里的四档。前三个词是 2026-10-14 #1147 决策 9 定下的，
- *  第四个（`partial`）是 #1174 加的第四档：形态成立、有实现，但有某几种输入与承诺对不上。
- *  多一个没登记在这里的词就是有人新造了第五档——那要先改契约里的判据，不是在 md 表里随手写个新词。
- *  档位的取值照契约定（`unsupported-by-design`，不叫 `unsupported`：那个词属于错误档位那一轴，#1180）。 */
-const TIER_OF_LABEL: { [label: string]: CapabilityTier } = {
-  明确提供功能: 'provided',
-  做了但没做到位: 'partial',
-  明确不支持: 'unsupported-by-design',
-  '当前不支持、未来会开发': 'planned',
-}
+/** 三张中文表沿用它们一直用的两个标题词。 */
+const ZH_TITLES: TableTitles = { operations: '操作', locators: '定位口' }
 
-const BACKENDS: { readonly id: string; readonly register: RegisterView; readonly md: string; readonly room: string }[] = [
+const BACKENDS: { readonly id: string; readonly register: RegisterView; readonly md: string; readonly room: string; readonly titles?: TableTitles }[] = [
   { id: 'github', register: GITHUB_CAPABILITY_REGISTER, md: 'docs/tracker/capability-github.md', room: 'src/tracker/rooms/github/room/backend.ts' },
   { id: 'markdown', register: MARKDOWN_CAPABILITY_REGISTER, md: 'docs/tracker/capability-markdown.md', room: 'src/tracker/rooms/markdown/index.ts' },
   { id: 'gitlab', register: GITLAB_CAPABILITY_REGISTER, md: 'docs/tracker/capability-gitlab.md', room: 'src/tracker/rooms/gitlab/index.ts' },
+  // #90：Linear 是最后一家有登记表的房间。它的表按 ADR 20261113 用英语写，所以这里有英语的档位词、
+  // 英语的标题词和半角括号；三张中文表一个字都不用动（`titles` 省略就是中文那套）。
+  {
+    id: 'linear',
+    register: LINEAR_CAPABILITY_REGISTER,
+    md: 'docs/tracker/capability-linear.md',
+    room: 'src/tracker/rooms/linear/index.ts',
+    titles: { operations: 'Operations', locators: 'Locators' },
+  },
 ]
 
 let failed = false
@@ -67,97 +69,6 @@ const check = (ok: boolean, msg: string) => {
 }
 const NOTHING = '（没有）'
 
-/** 从一份 md 里取「能力 → 『登记』列那个词」。行形如 `| 名字 | 登记 | 依据 |`；表头与分隔行按「第一格不是名录里的名字」跳过。 */
-function readMdTable(text: string): { name: string; label: string }[] {
-  const rows: { name: string; label: string }[] = []
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim()
-    if (!line.startsWith('|')) continue
-    const cells = line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
-    if (cells.length < 2) continue
-    const name = cells[0].replace(/`/g, '')
-    if (!CATALOG.includes(name)) continue
-    rows.push({ name, label: cells[1].replace(/`/g, '') })
-  }
-  return rows
-}
-
-/** 定位口表格头用的是缩写（「3 条全部提供」），表身那一列写的是正式档位词；这一处只做这一条映射。 */
-const LOCATOR_LABELS: { [label: string]: string } = { 提供: '明确提供功能' }
-
-/** 从一份 md 里切出一节：标题行 `## <title>（…）` 到下一个 `## ` 或文件尾。找不到返回 null。 */
-function readMdSection(text: string, title: string): { heading: string; body: string } | null {
-  const lines = text.split(/\r?\n/)
-  for (let i = 0; i < lines.length; i++) {
-    if (!lines[i].trim().startsWith('## ' + title + '（')) continue
-    let end = i + 1
-    while (end < lines.length && !lines[end].trim().startsWith('## ')) end++
-    return { heading: lines[i].trim(), body: lines.slice(i + 1, end).join('\n') }
-  }
-  return null
-}
-
-/**
- * 校验一张能力表的**表头数字**与表身逐项一致：表头说 23 条、表身就得是这 23 行；表头说「22 条明确提供功能」，
- * 表身这一档就得正好 22 行。表头是给人看的总账，最容易与表身脱节（改一条能力忘了改上面那个数），
- * 所以它也要门禁，不能靠人记得。
- *
- * 标题形如：
- *   `## 操作（23 条中：22 条明确提供功能、1 条明确不支持）` —— 分档，右侧按「、」分组成「N 条<标签>」；
- *   `## 定位口（3 条全部提供）` —— 不分档，全体同一档。
- * 返回没对上的那些项（空数组 = 全对上）。`aliases` 只给「全部提供」这类缩写用。
- */
-function headingProblems(
-  text: string,
-  catalog: string[],
-  title: string,
-  aliases: { [label: string]: string } = {},
-): string[] {
-  const section = readMdSection(text, title)
-  if (!section) return ['找不到「## ' + title + '（…）」这一节']
-  const open = section.heading.indexOf('（')
-  const close = section.heading.lastIndexOf('）')
-  if (open < 0 || close < open) return ['表头没有括注总数：' + section.heading]
-  const inner = section.heading.slice(open + 1, close)
-  const problems: string[] = []
-  let declaredTotal = -1
-  let groups: { label: string; count: number }[] = []
-  const split = /^(\d+) 条中[：:](.+)$/.exec(inner)
-  const all = /^(\d+) 条全部(.+)$/.exec(inner)
-  if (split) {
-    declaredTotal = Number(split[1])
-    // 分档按顿号切，但档位词本身可能带顿号（「当前不支持、未来会开发」）：只在顿号后面跟着「数字 + 条」时才切。
-    groups = split[2].split(/、(?=\d+ 条)/).map((part) => {
-      const m = /^(\d+) 条(.+)$/.exec(part.trim())
-      if (!m) problems.push('表头分档「' + part.trim() + '」读不出条数与标签')
-      return m ? { label: m[2].trim(), count: Number(m[1]) } : { label: part.trim(), count: -1 }
-    })
-  } else if (all) {
-    declaredTotal = Number(all[1])
-    groups = [{ label: all[2].trim(), count: Number(all[1]) }]
-  } else {
-    return ['表头读不懂（既不是「N 条中：…」也不是「N 条全部…」）：' + inner]
-  }
-  const rows = readMdTable(section.body)
-  if (declaredTotal !== catalog.length) {
-    problems.push('表头总数写 ' + declaredTotal + '，名录里是 ' + catalog.length + ' 条')
-  }
-  if (rows.length !== catalog.length) {
-    problems.push('表里实际 ' + rows.length + ' 行，名录里是 ' + catalog.length + ' 条')
-  }
-  const actual: { [label: string]: number } = {}
-  for (const row of rows) actual[row.label] = (actual[row.label] || 0) + 1
-  for (const group of groups) {
-    const label = aliases[group.label] || group.label
-    const got = actual[label] || 0
-    if (group.count !== got) problems.push('表头写「' + group.count + ' 条' + group.label + '」，表身是 ' + got + ' 行')
-  }
-  const declaredLabels = groups.map((g) => aliases[g.label] || g.label)
-  for (const label of Object.keys(actual)) {
-    if (!declaredLabels.includes(label)) problems.push('表身有「' + label + '」这一档，表头没列它的条数')
-  }
-  return problems
-}
 
 /** 递归收 src/ 下的 .ts 文件（登记数据自己不算「引用它」）。 */
 function listSrcTs(dir: string): string[] {
@@ -212,8 +123,9 @@ for (const backend of BACKENDS) {
   )
 
   // —— 三、两张表的表头数字与表身一致（#1456：表头是总账，最容易与表身脱节）——
-  const opHeadingProblems = headingProblems(mdText, OPERATIONS, '操作')
-  const locHeadingProblems = headingProblems(mdText, LOCATORS, '定位口', LOCATOR_LABELS)
+  const titles = backend.titles || ZH_TITLES
+  const opHeadingProblems = headingProblems(mdText, OPERATIONS, titles.operations)
+  const locHeadingProblems = headingProblems(mdText, LOCATORS, titles.locators, LOCATOR_LABELS)
   check(
     opHeadingProblems.length === 0 && locHeadingProblems.length === 0,
     backend.md + ' 两张表的表头数字与表身一致（操作 ' + OPERATIONS.length + ' 条、定位口 ' + LOCATORS.length + ' 条）' +

@@ -168,3 +168,5 @@ export async function loadLinearHostExtras(): Promise<LinearHostExtras> {
 export type { GithubBackendMembers, GithubBackendShape, createGithubBackend } from '../rooms/github/room/backend.js'
 export type { GitlabBackendMembers, GitlabBackendShape, createGitlabBackend } from '../rooms/gitlab/index.js'
 export type { MarkdownBackendMembers, MarkdownBackendShape, createMarkdownBackend } from '../rooms/markdown/index.js'
+// #90：第四间房（Linear）也交出一份可由登记数据推出来的形状，判定文件因此不必直接 import 房间。
+export type { LinearBackendMembers, LinearBackendShape, createLinearBackend } from '../rooms/linear/index.js'

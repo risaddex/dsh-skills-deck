@@ -1142,6 +1142,12 @@ export const COMPLETION_RECORDED_GATES: Record<string, number> = {
   // translation is removed (counted by running it).
   'verify-89-linear-list-maps': 48,
   'verify-89-linear-list-maps-callers': 15,
+  // 2026-12-01 #90: the Linear room had no getRepoPermissions, so the registry stub answered and deck_context reported a read it never
+  // attempted ("could not be read this time"), inviting a retry that can never succeed. This gate pins the room's own answer (A: 8), the two
+  // locators the same decision settled (B: 5), that the new capability register describes the instance row by row (C: 8), and deck_context
+  // end to end saying "no such notion" instead of "not read this time" (D: 6) = 27. Against the source before the change A and D fail with the
+  // registry's sentence and the transient note.
+  'verify-90-linear-permissions': 27,
 }
 
 // 冒烟链（scripts.smoke）上已经开闸的门禁，写法与上面那张表一样：写在这里 = 已开闸，值 = 期望条数。
