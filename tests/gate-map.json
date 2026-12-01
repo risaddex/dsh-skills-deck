@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-01T12:49:15.688Z",
+  "generatedAt": "2026-12-01T13:08:04.743Z",
   "generatedBy": "node scripts/gate-map.mts",
-  "chainLength": 681,
-  "gateCount": 681,
-  "attributedGates": 614,
+  "chainLength": 683,
+  "gateCount": 683,
+  "attributedGates": 616,
   "unattributedGates": 67,
   "buildOutputOnlyGates": 20,
-  "completionRecordedGates": 195,
+  "completionRecordedGates": 196,
   "smokeLength": 8,
   "smokeCompletionRecordedGates": 5,
-  "graphFileCount": 1019,
+  "graphFileCount": 1022,
   "gates": [
     {
       "step": "node tests/verify-1207-splice-ts.ts",
@@ -66,6 +66,7 @@
         "package/deck/registration/agent-row.js",
         "package/lib",
         "package/lib/client.js",
+        "package/lib/deck-action-data",
         "package/lib/index.js",
         "package/lib/platform",
         "package/lib/platform/index.js",
@@ -93,6 +94,7 @@
         "package/deck",
         "package/deck/registration",
         "package/lib",
+        "package/lib/deck-action-data",
         "package/lib/platform",
         "package/refresh",
         "package/refresh/contract",
@@ -115,7 +117,7 @@
       "buildOutputOnly": false,
       "completionRecord": false,
       "expectedAssertions": 0,
-      "reason": "归属来自：读文件调用（readFileSync / readFile / path.join(ROOT, ...)） 17 条；源码里的路径字面量 13 条"
+      "reason": "归属来自：读文件调用（readFileSync / readFile / path.join(ROOT, ...)） 17 条；源码里的路径字面量 14 条"
     },
     {
       "step": "node tests/verify-build-cwd-products.ts",
@@ -492,6 +494,27 @@
       "completionRecord": true,
       "expectedAssertions": 19,
       "reason": "归属来自：载入模块（require / import / pathToFileURL） 3 条；源码里的路径字面量 9 条"
+    },
+    {
+      "step": "node tests/verify-deck-panel-comments.ts",
+      "file": "tests/verify-deck-panel-comments.ts",
+      "guards": [
+        "src/host/index.ts",
+        "src/refresh/rooms/host/deck-panel-comments.ts",
+        "src/tracker/contract/deck-read.ts",
+        "tests/lib/gate-result.ts"
+      ],
+      "dirs": [
+        "src/host",
+        "src/refresh/rooms/host",
+        "src/tracker/contract",
+        "tests/lib"
+      ],
+      "unattributed": false,
+      "buildOutputOnly": false,
+      "completionRecord": true,
+      "expectedAssertions": 8,
+      "reason": "归属来自：静态 import 说明符 3 条；源码里的路径字面量 1 条"
     },
     {
       "step": "node tests/verify-deck-parallel.ts",
@@ -2633,6 +2656,21 @@
       "completionRecord": false,
       "expectedAssertions": 0,
       "reason": "归属来自：读文件调用（readFileSync / readFile / path.join(ROOT, ...)） 1 条；源码里的路径字面量 3 条"
+    },
+    {
+      "step": "node tests/verify-131-archive-config.ts",
+      "file": "tests/verify-131-archive-config.ts",
+      "guards": [
+        "src/host/archiveConfig.ts"
+      ],
+      "dirs": [
+        "src/host"
+      ],
+      "unattributed": false,
+      "buildOutputOnly": false,
+      "completionRecord": false,
+      "expectedAssertions": 0,
+      "reason": "归属来自 文件头 // 门禁归属: 注释（共 1 条）"
     },
     {
       "step": "node tests/verify-1323-build-lock.ts",
@@ -8136,7 +8174,7 @@
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": true,
-      "expectedAssertions": 26,
+      "expectedAssertions": 28,
       "reason": "归属来自 文件头 // 门禁归属: 注释（共 2 条）"
     },
     {
@@ -8730,7 +8768,7 @@
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": true,
-      "expectedAssertions": 33,
+      "expectedAssertions": 37,
       "reason": "归属来自 文件头 // 门禁归属: 注释（共 5 条）"
     },
     {
@@ -9568,7 +9606,7 @@
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": true,
-      "expectedAssertions": 35,
+      "expectedAssertions": 49,
       "reason": "归属来自：载入模块（require / import / pathToFileURL） 1 条；静态 import 说明符 2 条"
     },
     {
@@ -9665,7 +9703,7 @@
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": true,
-      "expectedAssertions": 29,
+      "expectedAssertions": 36,
       "reason": "归属来自：载入模块（require / import / pathToFileURL） 2 条；静态 import 说明符 3 条"
     },
     {
@@ -9704,7 +9742,7 @@
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": true,
-      "expectedAssertions": 55,
+      "expectedAssertions": 59,
       "reason": "归属来自：载入模块（require / import / pathToFileURL） 1 条；静态 import 说明符 4 条"
     },
     {
@@ -9779,7 +9817,7 @@
       "unattributed": false,
       "buildOutputOnly": false,
       "completionRecord": true,
-      "expectedAssertions": 44,
+      "expectedAssertions": 50,
       "reason": "归属来自：载入模块（require / import / pathToFileURL） 1 条；静态 import 说明符 2 条"
     },
     {
@@ -14880,6 +14918,7 @@
         "src/deck/tools/map-link.ts",
         "src/deck/tools/tracker-session.ts",
         "src/deck/tools/work-route.ts",
+        "src/host/archiveConfig.ts",
         "src/host/deckToolGate.ts",
         "src/host/index.ts",
         "src/host/linearAccounts.ts",
@@ -15057,7 +15096,7 @@
       "buildOutputOnly": false,
       "completionRecord": false,
       "expectedAssertions": 0,
-      "reason": "归属来自：读文件调用（readFileSync / readFile / path.join(ROOT, ...)） 6 条；静态 import 说明符 2 条；源码里的路径字面量 189 条"
+      "reason": "归属来自：读文件调用（readFileSync / readFile / path.join(ROOT, ...)） 6 条；静态 import 说明符 2 条；源码里的路径字面量 190 条"
     },
     {
       "step": "node tests/verify-tip-place.ts",
@@ -15913,6 +15952,9 @@
       "node tests/verify-t3-locale.ts",
       "node tests/verify-tabsfold-leaf.ts"
     ],
+    "package/lib/deck-action-data": [
+      "node tests/verify-build-artifacts.ts"
+    ],
     "package/lib/platform": [
       "node tests/verify-build-artifacts.ts"
     ],
@@ -16756,6 +16798,7 @@
       "node tests/verify-chain-renderer.ts",
       "node tests/verify-contract-vocabulary.ts",
       "node tests/verify-deck-event-gate.ts",
+      "node tests/verify-deck-panel-comments.ts",
       "node tests/verify-dependency-rules.ts",
       "node tests/verify-gate-map.ts",
       "node tests/verify-1003-layout-in-file.ts",
@@ -16773,6 +16816,7 @@
       "node tests/verify-12-linear-resolver.ts",
       "node tests/verify-1242-panel-numbers.ts",
       "node tests/verify-1305-session-permit.ts",
+      "node tests/verify-131-archive-config.ts",
       "node tests/verify-1373-stale-table-graft.ts",
       "node tests/verify-1412-ask-matt-next-steps.ts",
       "node tests/verify-1418-probe-cost-and-failure.ts",
@@ -17106,6 +17150,7 @@
     "src/refresh/rooms/host": [
       "node tests/verify-deck-event-gate.ts",
       "node tests/verify-deck-no-hang.ts",
+      "node tests/verify-deck-panel-comments.ts",
       "node tests/verify-deck-parallel.ts",
       "node tests/verify-deck-patch-receipt-slim.ts",
       "node tests/verify-deck-thin-reads.ts",
@@ -17499,6 +17544,7 @@
     ],
     "src/tracker/contract": [
       "node tests/verify-contract-types.ts",
+      "node tests/verify-deck-panel-comments.ts",
       "node tests/verify-dependency-rules.ts",
       "node tests/verify-no-mixed-session.ts",
       "node tests/verify-pagination-limits.ts",
@@ -18128,6 +18174,7 @@
       "node tests/verify-chain-env-e2e.ts",
       "node tests/verify-chain-renderer.ts",
       "node tests/verify-deck-no-hang.ts",
+      "node tests/verify-deck-panel-comments.ts",
       "node tests/verify-deck-parallel.ts",
       "node tests/verify-deck-patch-receipt-slim.ts",
       "node tests/verify-deck-slots.ts",
@@ -18356,9 +18403,9 @@
   },
   "coverage": {
     "sourceRoot": "src",
-    "fileCount": 1042,
+    "fileCount": 1045,
     "dirCount": 106,
-    "coveredFileCount": 1042,
+    "coveredFileCount": 1045,
     "ungatedFileCount": 0,
     "ungatedDirCount": 0,
     "dedicatedDirCount": 83,
@@ -18751,6 +18798,7 @@
       "src/deck/tools/tracker-session.ts",
       "src/deck/tools/work-route.ts",
       "src/deck/tsconfig.json",
+      "src/host/archiveConfig.ts",
       "src/host/bootstrap.ts",
       "src/host/choiceStore.ts",
       "src/host/configStore.ts",
@@ -18939,6 +18987,7 @@
       "src/refresh/rooms/host/chain-step-rows.ts",
       "src/refresh/rooms/host/check-chain-evaluation.ts",
       "src/refresh/rooms/host/comment-thread-fetch.ts",
+      "src/refresh/rooms/host/deck-panel-comments.ts",
       "src/refresh/rooms/host/failure-segment-notes.ts",
       "src/refresh/rooms/host/gh-execution.ts",
       "src/refresh/rooms/host/gh-run-report.ts",
@@ -19011,6 +19060,7 @@
       "src/shared/config-store/src/settings.ts",
       "src/shared/config-store/src/workspace.ts",
       "src/shared/config-store/tsconfig.json",
+      "src/shared/deck-read-reply.ts",
       "src/shared/doc-layout/README.md",
       "src/shared/doc-layout/src/layouts.ts",
       "src/shared/doc-layout/tsconfig.json",
@@ -19630,7 +19680,7 @@
       },
       {
         "path": "src/refresh/rooms",
-        "fileCount": 76
+        "fileCount": 77
       },
       {
         "path": "src/shared/command-cleanup",
